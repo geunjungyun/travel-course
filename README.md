@@ -8,12 +8,13 @@
 - TypeScript
 - Tailwind CSS 4
 - ESLint
+- Vitest, React Testing Library
 
 ## 시작하기
 
 ### 준비물
 
-- Node.js 20.9 이상 (22 LTS 권장)
+- Node.js 20.19 이상 (22 LTS 권장)
 - npm
 
 ### 설치와 실행
@@ -36,6 +37,8 @@ npm run dev
 | `npm start` | 빌드한 앱 실행 (`npm run build` 이후) |
 | `npm run lint` | 코드 검사 |
 | `npm run typecheck` | 타입 검사 |
+| `npm test` | 단위 테스트 한 번 실행 |
+| `npm run test:watch` | 파일을 고칠 때마다 단위 테스트 다시 실행 |
 
 ## 폴더 구조
 
@@ -45,9 +48,26 @@ src/
     layout.tsx    # 모든 페이지에 공통으로 쓰는 레이아웃
     page.tsx      # 첫 화면 (/)
     globals.css   # 전역 스타일
+  lib/
+    tagging/      # LLM으로 콘텐츠에 메타태그를 붙이는 모듈
   types/
     travel.ts     # 여행 취향, 코스 등 공통 타입
 ```
+
+단위 테스트는 대상 파일 옆에 `이름.test.ts(x)`로 둡니다.
+
+## 콘텐츠 태깅
+
+`tagContent`는 여행지 이름과 설명을 Claude에 보내 관심사, 계절, 시간대, 실내·외 태그를 받습니다. 태그 종류는 `src/lib/tagging/content-tags.ts`에 있습니다.
+
+```ts
+import Anthropic from "@anthropic-ai/sdk";
+import { tagContent } from "@/lib/tagging/tag-content";
+
+const tags = await tagContent(new Anthropic(), { name, description });
+```
+
+실제로 호출하려면 서버 환경 변수 `ANTHROPIC_API_KEY`가 필요합니다. 단위 테스트는 정해 둔 응답을 쓰므로 키 없이 실행됩니다. `npm run test:live`는 비짓서울 샘플 4곳으로 Claude를 실제 호출해 태그를 확인하며, 비용이 발생합니다.
 
 ## 로드맵
 
